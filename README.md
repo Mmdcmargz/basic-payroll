@@ -10,13 +10,17 @@ To run this application, you must have a Java Development Kit (JDK) installed on
 
 This project is a single-file Java application, which means you can compile and run it directly from your terminal.
 
-1. **Save the file:** Ensure the `PayrollSystem.java` file is saved in a folder on your computer.  
-2. **Open your terminal:** Navigate to the directory where you saved the file.  
-3. **Compile the source code:** Use the `javac` command to compile the Java file. This will create a `PayrollSystem.class` file.  
+1. To get a local copy of this project:
+   ```
+   git clone https://codeberg.org/imperionite/basic-payroll.git
+   ```
+2. **Save the file:** Ensure the `PayrollSystem.java` file is saved in a folder on your computer.  
+3. **Open your terminal:** Navigate to the directory where you saved the file.  
+4. **Compile the source code:** Use the `javac` command to compile the Java file. This will create a `PayrollSystem.class` file.  
    ```
    javac PayrollSystem.java
    ```  
-4. **Run the application:** Now, use the `java` command to start the program.  
+5. **Run the application:** Now, use the `java` command to start the program.  
    ```
    java PayrollSystem
    ```  
