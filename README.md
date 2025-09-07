@@ -14,15 +14,15 @@ This project is a single-file Java application, which means you can compile and 
    ```
    git clone https://codeberg.org/imperionite/basic-payroll.git
    ```
-2. **Save the file:** Ensure the `PayrollSystem.java` file is saved in a folder on your computer.  
+2. **Save the file:** Ensure the `PayrollServer.java` file is saved in a folder on your computer.  
 3. **Open your terminal:** Navigate to the directory where you saved the file.  
-4. **Compile the source code:** Use the `javac` command to compile the Java file. This will create a `PayrollSystem.class` file.  
+4. **Compile the source code:** Use the `javac` command to compile the Java file. This will create a `PayrollServer.class` file.  
    ```
-   javac PayrollSystem.java
+   javac PayrollServer.java
    ```  
 5. **Run the application:** Now, use the `java` command to start the program.  
    ```
-   java PayrollSystem
+   java PayrollServer
    ```  
 The application will launch, and you will be prompted for a username and password before you can access the main menu.
 
@@ -38,4 +38,4 @@ The application will launch, and you will be prompted for a username and passwor
 - **Username:** admin  
 - **Password:** password123  
 
-You can modify these credentials directly in the `PayrollSystem.java` file.
+You can modify these credentials directly in the `PayrollServer.java` file.
