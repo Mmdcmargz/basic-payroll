@@ -59,7 +59,7 @@ basic-payroll/
 
 ---
 
-## 🚀 Running the Application
+## Running the Application
 
 ### **Local Console Mode**
 

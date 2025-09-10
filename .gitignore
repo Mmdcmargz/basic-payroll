@@ -5,3 +5,4 @@ src/**/*.class
 *.log
 backup
 *.hash
+.DS_Store
