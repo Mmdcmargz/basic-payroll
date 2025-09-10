@@ -79,17 +79,17 @@ java -cp src PayrollApp
 Start the SocketServer:
 
 ```bash
-java PayrollServer
+java -cp src PayrollServer
 ```
 
 Then connect via another terminal, machine, or VM (default port 5000):
 
 ```bash
 # Using telnet
-telnet <server-ip> 8080
+telnet <server-ip> 5000
 
 # Using netcat
-nc <server-ip> 8080
+nc <server-ip> 5000
 ```
 
 Multiple clients can connect simultaneously, each in a dedicated thread.
