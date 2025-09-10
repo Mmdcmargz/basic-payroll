@@ -1,4 +1,7 @@
-# Compiled Java class files
-*.class
+# Compiled Java class files in src
+src/**/*.class
 
-employees.csv
+*.csv
+*.log
+backup
+*.hash
