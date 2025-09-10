@@ -1,95 +1,92 @@
 import java.util.Scanner;
 
 public class PayrollApp {
-    private static Scanner scanner = new Scanner(System.in);
-
     public static void main(String[] args) {
-        System.out.println("--- Payroll System ---");
+        Scanner scanner = new Scanner(System.in);
+        // create UserManager so users.csv exists
+        new UserManager();
+        EmployeeManager empManager = new EmployeeManager();
 
-        // Step 1: Initialize UserManager to ensure users.csv exists
-        UserManager userManager = new UserManager();
-
-        // Step 2: Login
-        System.out.print("Enter username: ");
-        String username = scanner.nextLine();
-        System.out.print("Enter password: ");
-        String password = scanner.nextLine();
+        System.out.println("--- Payroll System (Local Console) ---");
+        System.out.print("Username: ");
+        String username = scanner.nextLine().trim();
+        System.out.print("Password: ");
+        String password = scanner.nextLine().trim();
 
         UserManager.User user = UserManager.authenticate(username, password);
         if (user == null) {
-            System.out.println("Authentication failed! Exiting.");
+            System.out.println("Authentication failed. Exiting.");
             return;
         }
 
-        System.out.println("Authentication successful. Welcome, " + user.username + "!");
-        System.out.println("Role: " + user.role);
-
-        // Step 3: Show role-based menu
-        if (user.role.equalsIgnoreCase("ADMIN")) {
-            showAdminMenu();
-        } else if (user.role.equalsIgnoreCase("EMPLOYEE")) {
-            showEmployeeMenu();
+        System.out.println("Welcome, " + user.username + " (Role=" + user.role + ")");
+        if ("ADMIN".equalsIgnoreCase(user.role)) {
+            adminLoop(scanner, empManager, user.username);
         } else {
-            System.out.println("Unknown role. Exiting.");
+            employeeLoop(scanner, empManager, user.username);
         }
+
+        System.out.println("Session ended.");
     }
 
-    private static void showAdminMenu() {
-        EmployeeManager manager = new EmployeeManager();
+    private static void adminLoop(Scanner scanner, EmployeeManager em, String username) {
         boolean running = true;
-
         while (running) {
-            System.out.println("\n--- Main Menu (ADMIN) ---");
+            System.out.println("\n--- ADMIN MENU ---");
             System.out.println("1. Add New Employee");
             System.out.println("2. View All Employees");
             System.out.println("3. Calculate Weekly Payroll");
             System.out.println("4. Backup Employees");
             System.out.println("5. Exit");
-            System.out.print("Choose option: ");
-
-            String choice = scanner.nextLine();
+            System.out.print("Choose: ");
+            String choice = scanner.nextLine().trim();
             switch (choice) {
                 case "1":
-                    manager.addEmployee(scanner);
+                    em.addEmployee(scanner, username);
                     break;
                 case "2":
-                    manager.getEmployees();
+                    em.viewEmployees();
                     break;
                 case "3":
-                    manager.calculatePayroll();
+                    em.calculatePayroll();
                     break;
                 case "4":
                     BackupManager.backupEmployees();
                     break;
                 case "5":
+                    AuditLogger.log(username, "LOGOUT_CONSOLE");
                     running = false;
                     break;
                 default:
-                    System.out.println("Invalid option!");
+                    System.out.println("Invalid choice.");
             }
         }
     }
 
-    private static void showEmployeeMenu() {
-        EmployeeManager manager = new EmployeeManager();
+    private static void employeeLoop(Scanner scanner, EmployeeManager em, String username) {
         boolean running = true;
-
         while (running) {
-            System.out.println("\n--- Main Menu (EMPLOYEE) ---");
+            System.out.println("\n--- EMPLOYEE MENU ---");
             System.out.println("1. View All Employees");
-            System.out.println("2. Exit");
-            System.out.print("Choose option: ");
-
-            String choice = scanner.nextLine();
+            System.out.println("2. Calculate Weekly Payroll (view)");
+            System.out.println("3. Exit");
+            System.out.print("Choose: ");
+            String choice = scanner.nextLine().trim();
             switch (choice) {
                 case "1":
-                    manager.getEmployees();
+                    em.viewEmployees();
+                    AuditLogger.log(username, "VIEW_EMPLOYEES_CONSOLE");
                     break;
                 case "2":
+                    em.calculatePayroll();
+                    AuditLogger.log(username, "CALCULATE_PAYROLL_CONSOLE");
+                    break;
+                case "3":
+                    AuditLogger.log(username, "LOGOUT_CONSOLE");
                     running = false;
                     break;
                 default:
-                    System.out.println("Invalid option!");
+                    System.out.println("Invalid choice.");
             }
         }
     }

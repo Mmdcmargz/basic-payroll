@@ -1,41 +1,127 @@
 # basic-payroll
 
-This is a console-based Java application designed to manage and calculate the weekly payroll for employees in the Philippines. It handles basic employee records and automates the calculation of gross pay, including overtime, as well as government-mandated deductions.
+This project is a **role-based payroll management system** implemented in Java.
+It supports both **local console mode** and **remote multi-client mode** via `SocketServer`.
+
+Key features:
+
+- Role-Based Access Control (RBAC) → Admin vs Employee
+- User authentication with salted password hashing (SHA-256)
+- Employee management (add/view employees, weekly payroll calculation)
+- CSV persistence (`users.csv`, `employees.csv`)
+- Automatic file backup & integrity check
+- Audit logging (`audit.log`)
+- SocketServer mode for **remote access across machines**
 
 ## Prerequisites
 
 To run this application, you must have a Java Development Kit (JDK) installed on your machine.
 
-## How to Run the Application
+---
 
-This project is a single-file Java application, which means you can compile and run it directly from your terminal.
+## Project Structure
 
-1. To get a local copy of this project:
-   ```
+```
+basic-payroll/
+├── src/
+│   ├── PayrollApp.java         # Local console entry point
+│   ├── PayrollServer.java      # Multi-client SocketServer entry point
+│   ├── PayrollSession.java     # Handles each connected client session
+│   ├── UserManager.java        # User authentication + password hashing
+│   ├── Employee.java           # Employee entity class
+│   ├── EmployeeManager.java    # Employee CRUD + payroll calculations
+│   ├── AuditLogger.java        # Logs system/user actions
+│   ├── BackupManager.java      # Backup system for employees.csv
+│   ├── IntegrityChecker.java   # File integrity check using hash
+│   └── PayrollUtils.java       # Payroll deduction & tax utilities
+├── employees.csv               # Employee records (auto-created)
+├── users.csv                   # User accounts (auto-created)
+├── audit.log                   # System audit log
+└── backup/                     # Backup copies of employees.csv
+```
+
+---
+
+# Setup & Compilation
+
+1. Clone repository:
+
+   ```bash
    git clone https://codeberg.org/imperionite/basic-payroll.git
+   cd basic-payroll
    ```
-2. **Save the file:** Ensure the `PayrollServer.java` file is saved in a folder on your computer.  
-3. **Open your terminal:** Navigate to the directory where you saved the file.  
-4. **Compile the source code:** Use the `javac` command to compile the Java file. This will create a `PayrollServer.class` file.  
+
+2. Compile all sources:
+
+   ```bash
+   javac src/*.java
    ```
-   javac PayrollServer.java
-   ```  
-5. **Run the application:** Now, use the `java` command to start the program.  
-   ```
-   java PayrollServer
-   ```  
-The application will launch, and you will be prompted for a username and password before you can access the main menu.
+
+---
+
+## 🚀 Running the Application
+
+### **Local Console Mode**
+
+Run the standalone payroll app:
+
+```bash
+java -cp src PayrollApp
+```
+
+- Admin → `admin / admin123`
+- Employee → `employee / employee123`
+
+---
+
+### **Remote Multi-Client Mode**
+
+Start the SocketServer:
+
+```bash
+java PayrollServer
+```
+
+Then connect via another terminal, machine, or VM (default port 5000):
+
+```bash
+# Using telnet
+telnet <server-ip> 8080
+
+# Using netcat
+nc <server-ip> 8080
+```
+
+Multiple clients can connect simultaneously, each in a dedicated thread.
+
+---
 
 ## Features
 
-- **Authentication:** Simple username and password authentication to secure access.  
-- **Employee Management:** Add new employees with their unique ID, name, hourly rate, and hours worked.  
-- **Weekly Payroll Calculation:** Automatically computes gross pay, SSS, PhilHealth, Pag-IBIG, and withholding tax deductions.  
-- **CSV Data Storage:** All employee records are automatically saved to and loaded from a file named `employees.csv` in the same directory as the application.
+- **RBAC:**
 
-## Authentication Details
+  - Admin → Add employees, view all, calculate payroll, backup.
+  - Employee → View employees, calculate payroll (view-only).
 
-- **Username:** admin  
-- **Password:** password123  
+- **Authentication:**
 
-You can modify these credentials directly in the `PayrollServer.java` file.
+  - Passwords stored with **salt + SHA-256 hashing**.
+  - No plain-text passwords in `users.csv`.
+
+- **Audit Logging:**
+
+  - All logins, logouts, and actions logged in `audit.log`.
+
+- **Backup & Integrity:**
+
+  - `employees.csv` auto-backed up to `backup/` after each change.
+  - Hash file ensures integrity checks.
+
+---
+
+## Default Users
+
+| Username | Password    | Role     |
+| -------- | ----------- | -------- |
+| admin    | admin123    | ADMIN    |
+| employee | employee123 | EMPLOYEE |
