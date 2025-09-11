@@ -117,6 +117,9 @@ Multiple clients can connect simultaneously, each in a dedicated thread.
   - `employees.csv` auto-backed up to `backup/` after each change.
   - Hash file ensures integrity checks.
 
+- **Session Timeout Enforcement**
+  The system now includes automatic session timeout (default: 2 minutes). If a user is inactive for longer than the configured period, the session will automatically log out, close the connection, and record the event in the audit log.
+
 ---
 
 ## Default Users

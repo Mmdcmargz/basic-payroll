@@ -1,8 +1,13 @@
 import java.io.*;
 import java.net.Socket;
+import java.util.concurrent.atomic.AtomicLong;
 
 public class PayrollSession implements Runnable {
+    private static final long TIMEOUT_MS = 2 * 60 * 1000; // 2 minutes
+
     private Socket socket;
+    private volatile boolean active = true;
+    private AtomicLong lastActivity = new AtomicLong(System.currentTimeMillis());
 
     public PayrollSession(Socket socket) {
         this.socket = socket;
@@ -14,6 +19,26 @@ public class PayrollSession implements Runnable {
             BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
             PrintWriter out = new PrintWriter(socket.getOutputStream(), true)
         ) {
+            // Start timeout watcher thread
+            Thread timeoutWatcher = new Thread(() -> {
+                while (active) {
+                    if (System.currentTimeMillis() - lastActivity.get() > TIMEOUT_MS) {
+                        try {
+                            out.println("Session timed out due to inactivity.");
+                            AuditLogger.log("SYSTEM", "SESSION_TIMEOUT");
+                            socket.close();
+                        } catch (IOException ignored) {}
+                        active = false;
+                        break;
+                    }
+                    try {
+                        Thread.sleep(5000); // check every 5s
+                    } catch (InterruptedException ignored) {}
+                }
+            });
+            timeoutWatcher.setDaemon(true);
+            timeoutWatcher.start();
+
             out.println("--- Payroll System (remote) ---");
 
             // Initialize user manager to ensure users.csv exists
@@ -22,10 +47,12 @@ public class PayrollSession implements Runnable {
             out.print("Enter username: ");
             out.flush();
             String username = in.readLine();
+            updateActivity();
 
             out.print("Enter password: ");
             out.flush();
             String password = in.readLine();
+            updateActivity();
 
             UserManager.User user = UserManager.authenticate(username, password);
             if (user == null) {
@@ -47,6 +74,7 @@ public class PayrollSession implements Runnable {
         } catch (IOException e) {
             System.err.println("[PayrollSession] I/O error: " + e.getMessage());
         } finally {
+            active = false;
             try { socket.close(); } catch (IOException ignored) {}
         }
     }
@@ -54,7 +82,7 @@ public class PayrollSession implements Runnable {
     private void showAdminMenu(BufferedReader in, PrintWriter out, String username) throws IOException {
         EmployeeManager manager = new EmployeeManager();
         boolean running = true;
-        while (running) {
+        while (running && active) {
             out.println("\n--- Main Menu (ADMIN) ---");
             out.println("1. Add New Employee");
             out.println("2. View All Employees");
@@ -66,9 +94,10 @@ public class PayrollSession implements Runnable {
 
             String choice = in.readLine();
             if (choice == null) break;
+            updateActivity();
+
             switch (choice.trim()) {
                 case "1":
-                    // Use socket interactive add
                     manager.addEmployee(in, out, username);
                     break;
                 case "2":
@@ -95,7 +124,7 @@ public class PayrollSession implements Runnable {
     private void showEmployeeMenu(BufferedReader in, PrintWriter out, String username) throws IOException {
         EmployeeManager manager = new EmployeeManager();
         boolean running = true;
-        while (running) {
+        while (running && active) {
             out.println("\n--- Main Menu (EMPLOYEE) ---");
             out.println("1. View All Employees");
             out.println("2. Calculate Weekly Payroll (view)");
@@ -105,6 +134,8 @@ public class PayrollSession implements Runnable {
 
             String choice = in.readLine();
             if (choice == null) break;
+            updateActivity();
+
             switch (choice.trim()) {
                 case "1":
                     manager.getEmployees(out);
@@ -121,5 +152,9 @@ public class PayrollSession implements Runnable {
                     out.println("Invalid option!");
             }
         }
+    }
+
+    private void updateActivity() {
+        lastActivity.set(System.currentTimeMillis());
     }
 }
