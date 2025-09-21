@@ -60,8 +60,19 @@ public class EmployeeManager {
         }
     }
 
+    /* -------------------- Utility: check duplicate ID -------------------- */
+    private boolean employeeIdExists(String id) {
+        return employees.stream()
+                .anyMatch(e -> e.getEmployeeId().equalsIgnoreCase(id));
+    }
+
     /* -------------------- Programmatic add (used by sessions) -------------------- */
     public void addEmployee(Employee emp, String username) {
+        if (employeeIdExists(emp.getEmployeeId())) {
+            System.out.println("Error: Employee ID already exists. Cannot add duplicate.");
+            AuditLogger.log(username, "FAILED_ADD_DUPLICATE_ID=" + emp.getEmployeeId());
+            return;
+        }
         employees.add(emp);
         saveAndBackup();
         AuditLogger.log(username, "ADD_EMPLOYEE ID=" + emp.getEmployeeId());
@@ -73,6 +84,11 @@ public class EmployeeManager {
             System.out.print("Employee ID: ");
             String id = scanner.nextLine().trim();
             if (id.isEmpty()) { System.out.println("ID cannot be empty."); return; }
+            if (employeeIdExists(id)) {
+                System.out.println("Error: Employee ID already exists. Operation cancelled.");
+                AuditLogger.log(username, "FAILED_ADD_DUPLICATE_ID=" + id);
+                return;
+            }
 
             System.out.print("Name: ");
             String name = scanner.nextLine().trim();
@@ -102,6 +118,16 @@ public class EmployeeManager {
             out.print("Employee ID: ");
             out.flush();
             String id = in.readLine();
+            if (id == null || id.trim().isEmpty()) {
+                out.println("ID cannot be empty.");
+                return;
+            }
+            if (employeeIdExists(id)) {
+                out.println("Error: Employee ID already exists. Operation cancelled.");
+                AuditLogger.log(username, "FAILED_ADD_DUPLICATE_ID=" + id);
+                return;
+            }
+
             out.print("Name: ");
             out.flush();
             String name = in.readLine();
@@ -147,7 +173,6 @@ public class EmployeeManager {
             out.flush();
             return;
         }
-        // header
         out.printf("%-10s %-20s %-8s %-6s%n", "ID", "Name", "Rate", "Hours");
         for (Employee e : employees) {
             out.printf("%-10s %-20s %8.2f %6.2f%n",
